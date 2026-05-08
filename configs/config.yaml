@@ -1,0 +1,44 @@
+project_name: 03-anomaly-detection-fraud-prevention
+seed: 42
+paths:
+  raw_data: data/03-anomaly/raw/transactions.csv
+  processed_data: data/03-anomaly/processed/transactions_processed.csv
+  metrics: artifacts/metrics.json
+  scores: artifacts/anomaly_scores.csv
+  alerts: artifacts/alerts.jsonl
+  model: models/03-anomaly/anomaly_pipeline.joblib
+mlflow:
+  tracking_uri: ./mlruns
+  experiment_name: anomaly-detection-fraud-prevention
+schema:
+  n_samples: 50000
+  anomaly_rate: 0.02
+  features:
+    numeric:
+      - amount_clp
+      - hour
+      - dayofweek
+      - claim_amount_ratio
+    categorical:
+      - vendor_category
+      - claim_type
+      - region
+      - payment_channel
+      - device_type
+      - country
+model:
+  contamination: 0.02
+  isolation_forest:
+    n_estimators: 200
+    max_samples: 256
+    max_features: 1.0
+  lof:
+    n_neighbors: 20
+    leaf_size: 30
+threshold:
+  percentile: 98  # threshold on combined score for binary flagging
+alerts:
+  max_daily_alerts: 500
+app:
+  sample_size: 500
+  top_n_anomalies: 50
